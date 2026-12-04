@@ -1,391 +1,466 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BIO INC. — Portal de Procesos</title>
   <style>
-    *, *::before, *::after {
+    :root {
+      --bio-azul: #092536;
+      --bio-azul-2: #123c54;
+      --bio-borde: #d4e0e7;
+      --bio-suave: #f4f8fa;
+      --bio-texto: #1e2d36;
+      --bio-muted: #5b6d78;
+    }
+
+    * {
       box-sizing: border-box;
     }
 
-    :root {
-      --bio-azul: #092536;
-      --bio-azul-hover: #0d354d;
-      --bio-borde: #cbd5e1;
-      --bio-fondo: #ffffff;
-      --bio-suave: #f1f5f9;
-      --bio-texto: #092536;
-      --bio-muted: #475569;
-    }
-
     html, body {
-      width: 100%;
-      min-height: 100vh;
       margin: 0;
-      padding: 12px;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
       font-family: Arial, sans-serif;
-      background: var(--bio-fondo);
       color: var(--bio-texto);
-      position: relative;
+      background: #ffffff;
       overflow-x: hidden;
     }
 
-    /* ================= PANTALLA DE BIENVENIDA ANIMADA ================= */
+    .fondo-lluvia-bio {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(18, 60, 84, 0.045), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(9, 37, 54, 0.04), transparent 45%),
+        #ffffff;
+    }
+
+    .logo-gota-bio {
+      position: absolute;
+      top: -140px;
+      width: 118px;
+      height: auto;
+      opacity: 0.055;
+      filter: grayscale(100%) contrast(1.08);
+      user-select: none;
+      will-change: transform;
+      animation-name: caerLogoBio;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes caerLogoBio {
+      0% {
+        transform: translate3d(0, -140px, 0) rotate(var(--rot-ini, -8deg));
+      }
+      100% {
+        transform: translate3d(var(--deriva-x, 24px), calc(100vh + 180px), 0) rotate(var(--rot-fin, 8deg));
+      }
+    }
+
     #splashBio {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, #FFFFFF 45%, #E8EEF3 100%);
+      background: #ffffff;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      opacity: 1;
-      transition: opacity 0.55s cubic-bezier(.4, 0, .2, 1), visibility 0.55s;
-      cursor: pointer;
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
-    #splashBio.ocultar {
+    #splashBio.oculto {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .splash-escena {
-      width: min(340px, 84vw);
+    .splash-centro {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
       text-align: center;
-      padding: 20px;
     }
 
-    .intro-svg {
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-
-    .circuit-line {
-      stroke-dasharray: 160;
-      stroke-dashoffset: 160;
-      animation: drawCircuit 1s cubic-bezier(.25, .8, .25, 1) forwards;
-    }
-    .circuit-line.l2 { animation-delay: .1s; }
-    .circuit-line.l3 { animation-delay: .2s; }
-    .circuit-line.l4 { animation-delay: .3s; }
-
-    .circuit-node {
+    .splash-logo-wrap {
+      position: relative;
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 34px rgba(9, 37, 54, 0.10);
+      border: 1px solid rgba(212, 224, 231, 0.85);
+      transform: scale(0.84);
       opacity: 0;
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: popNode .4s cubic-bezier(.17, .89, .32, 1.27) forwards;
-    }
-    .circuit-node.n1 { animation-delay: .65s; }
-    .circuit-node.n2 { animation-delay: .75s; }
-    .circuit-node.n3 { animation-delay: .85s; }
-    .circuit-node.n4 { animation-delay: .95s; }
-
-    .divider-bar {
-      transform-box: fill-box;
-      transform-origin: center;
-      transform: scaleY(0);
-      animation: growDivider .6s cubic-bezier(.22, 1, .36, 1) .35s forwards;
+      animation: splashLogoEntrada 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .brand-text-group {
-      opacity: 0;
-      transform: translateX(-10px);
-      animation: revealBrand .7s cubic-bezier(.22, 1, .36, 1) .55s forwards;
-    }
-
-    .intro-loader {
-      width: 170px;
-      height: 3px;
-      background: #D6E0E8;
-      border-radius: 99px;
-      margin: 18px auto 0;
-      overflow: hidden;
-      opacity: 0;
-      animation: fadeInSimple .4s ease .7s forwards;
-    }
-
-    .intro-loader-bar {
-      width: 0%;
+    .splash-logo-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 55%;
       height: 100%;
-      background: var(--bio-azul);
-      animation: fillLoader 1.2s cubic-bezier(.4, 0, .2, 1) .75s forwards;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.72),
+        transparent
+      );
+      transform: skewX(-22deg);
+      animation: splashBrillo 1.25s ease 0.25s forwards;
     }
 
-    .splash-aviso-audio {
-      margin-top: 12px;
-      font-size: 11px;
-      color: var(--bio-muted);
+    .splash-logo-img {
+      display: block;
+      width: min(290px, 72vw);
+      height: auto;
+    }
+
+    .splash-sub {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bio-azul);
       font-weight: bold;
       opacity: 0;
-      animation: fadeInSimple .5s ease 1.6s forwards;
+      transform: translateY(8px);
+      animation: splashTextoEntrada 0.55s ease 0.32s forwards;
     }
 
-    @keyframes drawCircuit { to { stroke-dashoffset: 0; } }
-    @keyframes popNode {
-      0% { opacity: 0; transform: scale(0.3); }
-      100% { opacity: 1; transform: scale(1); }
+    .splash-barra {
+      width: min(220px, 60vw);
+      height: 4px;
+      border-radius: 999px;
+      background: #e3ecf1;
+      overflow: hidden;
+      opacity: 0;
+      animation: splashTextoEntrada 0.4s ease 0.38s forwards;
     }
-    @keyframes growDivider { to { transform: scaleY(1); } }
-    @keyframes revealBrand { to { opacity: 1; transform: translateX(0); } }
-    @keyframes fadeInSimple { to { opacity: 1; } }
-    @keyframes fillLoader { to { width: 100%; } }
 
-    /* ================= PORTAL COMPACTO A ANCHO COMPLETO ================= */
+    .splash-barra > span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bio-azul), #1e6b8a);
+      animation: splashProgreso 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+    }
+
+    @keyframes splashLogoEntrada {
+      0% {
+        opacity: 0;
+        transform: scale(0.82) translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes splashBrillo {
+      0% { left: -75%; }
+      100% { left: 130%; }
+    }
+
+    @keyframes splashTextoEntrada {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes splashProgreso {
+      0% { width: 0%; }
+      65% { width: 78%; }
+      100% { width: 100%; }
+    }
+
     .contenedor {
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
       position: relative;
       z-index: 1;
-    }
-
-    .lluvia-web {
-      position: fixed;
-      inset: -70px;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.06;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
-      align-content: space-around;
-      transform: rotate(-16deg);
-    }
-
-    .lluvia-web-item {
-      width: 190px;
-      height: 90px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 6px 8px;
-    }
-
-    .lluvia-web-item img {
-      max-width: 150px;
-      max-height: 44px;
-      width: auto;
-      object-fit: contain;
-      display: block;
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
     }
 
     .topbar {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid var(--bio-borde);
-      border-top: 3px solid var(--bio-azul);
-      border-radius: 10px;
-      padding: 10px 16px;
-      box-shadow: 0 2px 6px rgba(9, 37, 54, 0.06);
-      margin-bottom: 12px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--bio-borde);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(9, 37, 54, 0.05);
+      backdrop-filter: blur(2px);
+    }
+
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      display: block;
     }
 
     .topbar-acciones {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    .logo-header-img {
-      max-height: 40px;
-      max-width: 160px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .sgc-pill {
-      font-size: 11.5px;
+    .btn-home {
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--bio-borde);
+      border-radius: 999px;
       background: var(--bio-suave);
       color: var(--bio-azul);
-      border: 1px solid var(--bio-borde);
-      padding: 4px 9px;
-      border-radius: 6px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
       font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-home:hover {
+      background: var(--bio-azul);
+      color: #ffffff;
+      border-color: var(--bio-azul);
     }
 
     .capsula-audio {
       position: relative;
       display: inline-flex;
       align-items: center;
-      background: var(--bio-suave);
+      height: 28px;
       border: 1px solid var(--bio-borde);
       border-radius: 999px;
-      padding: 2px;
-      height: 28px;
-      transition: padding-right 0.2s ease, background 0.15s ease;
+      background: var(--bio-suave);
+      padding: 0 6px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
-    .capsula-audio.desplegada,
-    .capsula-audio:hover {
-      padding-right: 7px;
+    .capsula-audio:hover,
+    .capsula-audio.abierta {
+      border-color: var(--bio-azul);
       background: #ffffff;
+      box-shadow: 0 4px 12px rgba(9, 37, 54, 0.10);
     }
 
     .btn-parlante {
       width: 22px;
       height: 22px;
       border: none;
-      border-radius: 999px;
-      background: var(--bio-azul);
-      color: #ffffff;
-      font-size: 11px;
-      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--bio-azul);
+      font-size: 13px;
+      line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding: 0;
     }
 
-    .btn-parlante.silenciado {
-      background: #ffffff;
-      color: var(--bio-azul);
-      border: 1px solid var(--bio-azul);
+    .btn-parlante:hover {
+      background: rgba(9, 37, 54, 0.08);
     }
 
     .panel-volumen-desplegable {
       width: 0;
       opacity: 0;
       overflow: hidden;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      transition: width 0.22s ease, opacity 0.18s ease, margin-left 0.2s ease;
+      transition: width 0.2s ease, opacity 0.2s ease, margin-left 0.2s ease;
       margin-left: 0;
     }
 
-    .capsula-audio.desplegada .panel-volumen-desplegable,
-    .capsula-audio:hover .panel-volumen-desplegable {
-      width: 62px;
+    .capsula-audio:hover .panel-volumen-desplegable,
+    .capsula-audio.abierta .panel-volumen-desplegable {
+      width: 78px;
       opacity: 1;
-      margin-left: 5px;
+      margin-left: 4px;
     }
 
     .slider-volumen {
-      width: 60px;
-      height: 12px;
-      margin: 0;
+      width: 74px;
+      height: 4px;
       accent-color: var(--bio-azul);
       cursor: pointer;
+      margin: 0;
+    }
+
+    .sgc-pill {
+      background: var(--bio-suave);
+      border: 1px solid var(--bio-borde);
+      color: var(--bio-azul);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .panel-acceso {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 2px 6px rgba(9, 37, 54, 0.06);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--bio-borde);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(9, 37, 54, 0.05);
+      backdrop-filter: blur(2px);
+    }
+
+    .panel-acceso h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--bio-azul);
+    }
+
+    .panel-acceso p.sub {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--bio-muted);
     }
 
     .tarjetas-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      width: 100%;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
     }
 
     .tarjeta-proceso {
-      background: #ffffff;
       border: 1px solid var(--bio-borde);
-      border-left: 3px solid var(--bio-azul);
-      border-radius: 8px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 18px;
+      background: #fafcfd;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
     }
 
-    .tarjeta-proceso h3 {
-      margin: 0 0 4px 0;
-      font-size: 15px;
+    .tarjeta-proceso h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
       color: var(--bio-azul);
     }
 
     .tarjeta-proceso p {
       margin: 0;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--bio-muted);
-      line-height: 1.35;
+      line-height: 1.45;
     }
 
-    .btn-proceso {
-      width: 100%;
-      min-height: 38px;
-      padding: 8px 12px;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 13px;
-      background: var(--bio-azul);
-      color: #ffffff;
+    .btn-ir {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 7px;
+      background: var(--bio-azul);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
     }
 
-    .btn-proceso:hover {
-      background: var(--bio-azul-hover);
+    .btn-ir:hover {
+      background: var(--bio-azul-2);
     }
 
-    @media (max-width: 720px) {
-      .tarjetas-grid {
-        grid-template-columns: 1fr;
+    .estado-msg {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--bio-muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .topbar-acciones {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .panel-acceso {
+        padding: 18px;
+      }
+      .logo-gota-bio {
+        width: 88px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splashBio,
+      .splash-logo-wrap,
+      .splash-logo-wrap::after,
+      .splash-sub,
+      .splash-barra,
+      .splash-barra > span,
+      .logo-gota-bio {
+        animation: none !important;
+        transition: none !important;
+      }
+      #splashBio {
+        display: none !important;
+      }
+      .logo-gota-bio {
+        top: 10%;
+        opacity: 0.04;
       }
     }
   </style>
 </head>
 <body>
-  <div id="splashBio" onclick="alTocarSplash()" title="Toca para ingresar">
-    <div class="splash-escena">
-      <svg class="intro-svg" viewBox="0 0 340 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BIO INC. Certified biomedical quality">
-        <path class="circuit-line l1" d="M 42 135 L 42 96 L 20 74" fill="none" stroke="#092536" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="circuit-line l2" d="M 54 135 L 54 88 L 44 76 L 44 43" fill="none" stroke="#092536" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="circuit-line l3" d="M 66 135 L 66 74" fill="none" stroke="#092536" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="circuit-line l4" d="M 78 135 L 78 102 L 94 86 L 94 74" fill="none" stroke="#092536" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <div id="fondoLluviaBio" class="fondo-lluvia-bio" aria-hidden="true"></div>
 
-        <circle class="circuit-node n1" cx="16" cy="70" r="6.5" fill="#FFFFFF" stroke="#092536" stroke-width="4"/>
-        <circle class="circuit-node n2" cx="44" cy="36" r="6.5" fill="#FFFFFF" stroke="#092536" stroke-width="4"/>
-        <circle class="circuit-node n3" cx="66" cy="67" r="6.5" fill="#FFFFFF" stroke="#092536" stroke-width="4"/>
-        <circle class="circuit-node n4" cx="94" cy="67" r="6.5" fill="#FFFFFF" stroke="#092536" stroke-width="4"/>
-
-        <g class="divider-bar">
-          <line x1="114" y1="14" x2="114" y2="148" stroke="#092536" stroke-width="3.6"/>
-          <line x1="121" y1="14" x2="121" y2="148" stroke="#092536" stroke-width="3.6"/>
-        </g>
-
-        <g class="brand-text-group">
-          <text x="135" y="66" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#092536">BIO</text>
-          <text x="166" y="120" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#092536">INC.</text>
-          <text x="135" y="143" font-family="Arial, sans-serif" font-size="14.5" font-weight="500" fill="#092536">Certified biomedical quality</text>
-        </g>
-      </svg>
-      <div class="intro-loader" aria-hidden="true"><div class="intro-loader-bar"></div></div>
-      <span class="splash-aviso-audio">Toca para entrar</span>
+  <div id="splashBio" role="status" aria-live="polite" aria-label="Cargando BIO INC.">
+    <div class="splash-centro">
+      <div class="splash-logo-wrap">
+        <img id="splashLogoImg" class="splash-logo-img" alt="BIO INC." />
+      </div>
+      <div class="splash-sub">Sistema de Gestión y Procesos</div>
+      <div class="splash-barra"><span></span></div>
     </div>
   </div>
 
-  <div id="lluviaWeb" class="lluvia-web" aria-hidden="true"></div>
-
   <div class="contenedor">
     <div class="topbar">
-      <img id="headerLogoImg" class="logo-header-img" alt="BIO INC.">
+      <img id="headerLogoImg" class="brand-logo-img" alt="BIO INC." />
       <div class="topbar-acciones">
+        <button type="button" id="btnHome" class="btn-home" onclick="irAHome()" title="Volver al menú principal">
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+
         <div id="capsulaAudio" class="capsula-audio" title="Toca o pasa el cursor para ajustar volumen">
           <button type="button" id="btnParlante" class="btn-parlante" onclick="manejarClickParlante(event)" aria-label="Silenciar o activar sonido">🔊</button>
           <div class="panel-volumen-desplegable">
@@ -397,163 +472,255 @@
     </div>
 
     <div class="panel-acceso">
+      <h1>Selecciona el proceso a ejecutar</h1>
+      <p class="sub">Cada acceso abre directamente su aplicación de Google Apps Script correspondiente.</p>
+
       <div class="tarjetas-grid">
         <div class="tarjeta-proceso">
           <div>
-            <h3>Operaciones Logísticas</h3>
+            <h2>Operaciones Logísticas</h2>
             <p>Acceso directo al script de Operaciones Logísticas.</p>
           </div>
-          <button type="button" class="btn-proceso" onclick="abrirScript('logistica')">
-            <span>📦</span>
-            <span>Abrir Operaciones Logísticas</span>
-            <span>→</span>
+          <button type="button" class="btn-ir" onclick="abrirScript('logistica')">
+            📦 Abrir Operaciones Logísticas →
           </button>
         </div>
 
         <div class="tarjeta-proceso">
           <div>
-            <h3>Verificación de Carros</h3>
+            <h2>Verificación de Carros</h2>
             <p>Acceso directo al script de Verificación de Carros.</p>
           </div>
-          <button type="button" class="btn-proceso" onclick="abrirScript('carros')">
-            <span>🚚</span>
-            <span>Abrir Verificación de Carros</span>
-            <span>→</span>
+          <button type="button" class="btn-ir" onclick="abrirScript('carros')">
+            🚚 Abrir Verificación de Carros →
           </button>
         </div>
       </div>
+
+      <div id="estadoMsg" class="estado-msg"></div>
     </div>
   </div>
 
   <script>
-    const LOGO_BIO_URL = 'https://lh3.googleusercontent.com/d/1Aiatff3YQbdMqbQ2nRvOaNeR-DIqzNkE';
-    const DURACION_SPLASH_MS = 2400;
+    const URL_HOME_PORTAL = 'https://motoresybombas-sketch.github.io/bioinc3/';
 
-    // URLs de tus dos scripts de Google Apps Script
     const SCRIPTS_BIO = {
       logistica: 'https://script.google.com/a/macros/bioinc.us/s/AKfycbzz3lveIJCABjkxkdeMYQXqosi9hsf9jBHKoOvkWzZCOxRqcI16vKfxlFRKxKGj1ijw/exec',
       carros: 'https://script.google.com/a/macros/bioinc.us/s/AKfycbzQsWHKxMe-X-76Pf98_zUJO21qrUX8hf4P9iwWbqNz37VHMx59S1SRUXSK8bux5hzKng/exec'
     };
 
-    let nivelVolumen = 0.45;
-    let volumenAntesDeSilenciar = 0.45;
-    let sonidoSilenciado = false;
-    let splashCerrado = false;
-    let audioCtx = null;
+    const LOGO_BIO_SVG =
+      'data:image/svg+xml;charset=UTF-8,' +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 128" width="340" height="128">
+          <g transform="translate(8, 8)">
+            <path d="M46 6 C54 17, 57 27, 46 37 C35 27, 38 17, 46 6 Z" fill="#183244"/>
+            <path d="M46 86 C57 75, 67 72, 77 83 C67 94, 57 91, 46 86 Z" fill="#183244"/>
+            <path d="M46 86 C35 75, 25 72, 15 83 C25 94, 35 91, 46 86 Z" fill="#183244"/>
+            <path d="M22 24 C34 25, 41 32, 37 45 C24 42, 20 34, 22 24 Z" fill="#2c7fa3"/>
+            <path d="M70 24 C58 25, 51 32, 55 45 C68 42, 72 34, 70 24 Z" fill="#2c7fa3"/>
+            <path d="M15 54 C26 51, 35 56, 35 68 C23 70, 16 64, 15 54 Z" fill="#2c7fa3"/>
+            <path d="M77 54 C66 51, 57 56, 57 68 C69 70, 76 64, 77 54 Z" fill="#2c7fa3"/>
+            <circle cx="46" cy="54" r="15" fill="#ffffff" stroke="#183244" stroke-width="5"/>
+            <circle cx="46" cy="54" r="5.5" fill="#2c7fa3"/>
+          </g>
+          <text x="108" y="62" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="45" letter-spacing="1" fill="#132938">BIO</text>
+          <text x="208" y="62" font-family="Arial, sans-serif" font-weight="700" font-size="43" letter-spacing="1" fill="#2c7fa3">INC.</text>
+          <line x1="108" y1="74" x2="314" y2="74" stroke="#2c7fa3" stroke-width="2.2" opacity="0.75"/>
+          <text x="110" y="93" font-family="Arial, sans-serif" font-weight="700" font-size="12.5" letter-spacing="1.4" fill="#233b4b">CARIBE BIOMEDICAL SUPPLY</text>
+        </svg>
+      `);
 
-    function actualizarBotonParlante() {
+    let audioCtxBio = null;
+    let nivelVolumenBio = 0.45;
+    let silenciadoBio = false;
+    let ultimoVolumenAntesDeSilenciar = 0.45;
+
+    function cargarLogosBio() {
+      const splashImg = document.getElementById('splashLogoImg');
+      const headerImg = document.getElementById('headerLogoImg');
+      if (splashImg) splashImg.src = LOGO_BIO_SVG;
+      if (headerImg) headerImg.src = LOGO_BIO_SVG;
+    }
+
+    function iniciarLluviaLogosBio() {
+      const contenedor = document.getElementById('fondoLluviaBio');
+      if (!contenedor) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      contenedor.innerHTML = '';
+      const totalGotas = window.innerWidth < 640 ? 10 : 18;
+
+      for (let i = 0; i < totalGotas; i++) {
+        const img = document.createElement('img');
+        img.src = LOGO_BIO_SVG;
+        img.alt = '';
+        img.className = 'logo-gota-bio';
+
+        const leftPct = ((i + 0.5) * (100 / totalGotas)) + ((Math.random() - 0.5) * 4);
+        const duracion = 13 + Math.random() * 11;
+        const retraso = -(Math.random() * duracion);
+        const escala = 0.72 + Math.random() * 0.52;
+        const rotIni = (-14 + Math.random() * 28).toFixed(1) + 'deg';
+        const rotFin = (-14 + Math.random() * 28).toFixed(1) + 'deg';
+        const derivaX = (-28 + Math.random() * 56).toFixed(0) + 'px';
+        const opacidad = (0.04 + Math.random() * 0.035).toFixed(3);
+
+        img.style.left = Math.max(1, Math.min(94, leftPct)).toFixed(2) + '%';
+        img.style.width = Math.round(112 * escala) + 'px';
+        img.style.opacity = opacidad;
+        img.style.animationDuration = duracion.toFixed(2) + 's';
+        img.style.animationDelay = retraso.toFixed(2) + 's';
+        img.style.setProperty('--rot-ini', rotIni);
+        img.style.setProperty('--rot-fin', rotFin);
+        img.style.setProperty('--deriva-x', derivaX);
+
+        contenedor.appendChild(img);
+      }
+    }
+
+    function obtenerAudioContextBio() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtxBio) {
+        audioCtxBio = new AudioCtx();
+      }
+      if (audioCtxBio.state === 'suspended') {
+        audioCtxBio.resume().catch(() => {});
+      }
+      return audioCtxBio;
+    }
+
+    function actualizarInterfazAudio() {
       const btn = document.getElementById('btnParlante');
       const slider = document.getElementById('sliderVolumen');
-      if (!btn || !slider) return;
-      const estaSilenciado = sonidoSilenciado || nivelVolumen <= 0.005;
-      btn.classList.toggle('silenciado', estaSilenciado);
-      btn.textContent = estaSilenciado ? '🔇' : '🔊';
-      slider.value = Math.round(nivelVolumen * 100);
+      const pct = Math.round(nivelVolumenBio * 100);
+
+      if (slider && String(slider.value) !== String(pct)) {
+        slider.value = String(pct);
+      }
+
+      if (btn) {
+        if (silenciadoBio || nivelVolumenBio <= 0.001) {
+          btn.textContent = '🔇';
+          btn.title = 'Sonido silenciado (clic para activar)';
+        } else if (nivelVolumenBio < 0.5) {
+          btn.textContent = '🔉';
+          btn.title = `Volumen ${pct}% (clic para silenciar o desliza para ajustar)`;
+        } else {
+          btn.textContent = '🔊';
+          btn.title = `Volumen ${pct}% (clic para silenciar o desliza para ajustar)`;
+        }
+      }
     }
 
     function cambiarVolumen(valorSlider) {
       const num = Math.max(0, Math.min(100, Number(valorSlider) || 0));
-      nivelVolumen = num / 100;
-      if (nivelVolumen > 0.005) {
-        sonidoSilenciado = false;
-        volumenAntesDeSilenciar = nivelVolumen;
-      } else {
-        sonidoSilenciado = true;
+      nivelVolumenBio = num / 100;
+      silenciadoBio = nivelVolumenBio <= 0.001;
+      if (!silenciadoBio) {
+        ultimoVolumenAntesDeSilenciar = nivelVolumenBio;
       }
-      actualizarBotonParlante();
+      actualizarInterfazAudio();
     }
 
-    async function probarVolumenEnCambio() {
-      if (!sonidoSilenciado && nivelVolumen > 0.005) {
-        await reproducirTonoSuave([523.25, 659.25], 0.2);
+    function probarVolumenEnCambio() {
+      if (!silenciadoBio && nivelVolumenBio > 0.001) {
+        reproducirTonoSuave([587.33], 0.12);
       }
     }
 
-    async function manejarClickParlante(event) {
-      if (event) event.stopPropagation();
+    function manejarClickParlante(evento) {
+      if (evento) evento.stopPropagation();
       const capsula = document.getElementById('capsulaAudio');
-      if (capsula) capsula.classList.toggle('desplegada');
+      if (capsula) {
+        capsula.classList.toggle('abierta');
+      }
 
-      if (sonidoSilenciado || nivelVolumen <= 0.005) {
-        sonidoSilenciado = false;
-        nivelVolumen = volumenAntesDeSilenciar > 0.05 ? volumenAntesDeSilenciar : 0.45;
-        actualizarBotonParlante();
-        await reproducirTonoSuave([523.25, 659.25], 0.22);
+      if (silenciadoBio || nivelVolumenBio <= 0.001) {
+        silenciadoBio = false;
+        nivelVolumenBio = ultimoVolumenAntesDeSilenciar > 0.05 ? ultimoVolumenAntesDeSilenciar : 0.45;
+        actualizarInterfazAudio();
+        reproducirTonoSuave([523.25, 659.25], 0.16);
       } else {
-        volumenAntesDeSilenciar = nivelVolumen;
-        sonidoSilenciado = true;
-        nivelVolumen = 0;
-        actualizarBotonParlante();
+        ultimoVolumenAntesDeSilenciar = nivelVolumenBio;
+        silenciadoBio = true;
+        nivelVolumenBio = 0;
+        actualizarInterfazAudio();
       }
     }
 
-    document.addEventListener('click', (e) => {
-      const capsula = document.getElementById('capsulaAudio');
-      if (capsula && !capsula.contains(e.target)) capsula.classList.remove('desplegada');
-    });
+    function reproducirTonoSuave(frecuencias, duracionSeg = 0.22) {
+      return new Promise((resolve) => {
+        if (silenciadoBio || nivelVolumenBio <= 0.001) {
+          resolve();
+          return;
+        }
+        try {
+          const ctx = obtenerAudioContextBio();
+          if (!ctx) {
+            resolve();
+            return;
+          }
 
-    async function reproducirTonoSuave(frecuencias, duracionNota = 0.25) {
-      if (sonidoSilenciado || nivelVolumen <= 0.005) return;
+          const ahora = ctx.currentTime;
+          const gananciaMaxima = 0.16 * nivelVolumenBio;
+
+          frecuencias.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            const inicio = ahora + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, inicio);
+
+            gain.gain.setValueAtTime(0.0001, inicio);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, gananciaMaxima), inicio + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, inicio + duracionSeg);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(inicio);
+            osc.stop(inicio + duracionSeg + 0.02);
+          });
+
+          setTimeout(resolve, frecuencias.length * 70 + duracionSeg * 1000);
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    function reproducirSonidoBienvenidaBio() {
+      reproducirTonoSuave([523.25, 659.25, 783.99], 0.24);
+    }
+
+    async function irAHome() {
+      const msg = document.getElementById('estadoMsg');
+      if (msg) {
+        msg.textContent = 'Volviendo al menú principal...';
+      }
+      await reproducirTonoSuave([659.25, 523.25], 0.16);
+
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
-
-        const gananciaPico = Math.max(0.004, nivelVolumen * 0.3);
-        const ahora = audioCtx.currentTime;
-
-        frecuencias.forEach((frecuencia, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(frecuencia, ahora + idx * 0.08);
-          gain.gain.setValueAtTime(0.0001, ahora + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(gananciaPico, ahora + idx * 0.08 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ahora + idx * 0.08 + duracionNota);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(ahora + idx * 0.08);
-          osc.stop(ahora + idx * 0.08 + duracionNota + 0.03);
-        });
-      } catch (e) {}
-    }
-
-    async function alTocarSplash() {
-      await reproducirTonoSuave([523.25, 659.25, 783.99], 0.3);
-      ocultarSplash();
-    }
-
-    function ocultarSplash() {
-      if (splashCerrado) return;
-      splashCerrado = true;
-      const el = document.getElementById('splashBio');
-      if (el) {
-        el.classList.add('ocultar');
-        setTimeout(() => { el.style.display = 'none'; }, 550);
+        window.top.location.href = URL_HOME_PORTAL;
+      } catch (e) {
+        window.location.href = URL_HOME_PORTAL;
       }
-    }
-
-    function cargarLogosOriginales() {
-      const headerImg = document.getElementById('headerLogoImg');
-      if (headerImg) {
-        headerImg.onerror = () => { headerImg.style.display = 'none'; };
-        headerImg.src = LOGO_BIO_URL;
-      }
-
-      const cont = document.getElementById('lluviaWeb');
-      if (!cont) return;
-      let html = '';
-      for (let i = 0; i < 32; i++) {
-        html += `<div class="lluvia-web-item"><img src="${LOGO_BIO_URL}" alt="BIO INC." onerror="this.parentElement.style.display='none'"></div>`;
-      }
-      cont.innerHTML = html;
     }
 
     async function abrirScript(clave) {
       const url = SCRIPTS_BIO[clave];
+      const msg = document.getElementById('estadoMsg');
       if (!url) return;
-      await reproducirTonoSuave([587.33, 880], 0.22);
+
+      if (msg) {
+        msg.textContent = 'Abriendo aplicación...';
+      }
+
+      await reproducirTonoSuave([587.33, 880], 0.16);
+
       try {
         window.top.location.href = url;
       } catch (e) {
@@ -561,9 +728,33 @@
       }
     }
 
-    actualizarBotonParlante();
-    cargarLogosOriginales();
-    setTimeout(ocultarSplash, DURACION_SPLASH_MS);
+    function ocultarSplashBio() {
+      const splash = document.getElementById('splashBio');
+      if (!splash || splash.classList.contains('oculto')) return;
+      splash.classList.add('oculto');
+      reproducirSonidoBienvenidaBio();
+      setTimeout(() => {
+        if (splash && splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
+      }, 500);
+    }
+
+    document.addEventListener('click', (e) => {
+      const capsula = document.getElementById('capsulaAudio');
+      if (capsula && !capsula.contains(e.target)) {
+        capsula.classList.remove('abierta');
+      }
+    });
+
+    cargarLogosBio();
+    iniciarLluviaLogosBio();
+    actualizarInterfazAudio();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(ocultarSplashBio, 1450);
+    });
+    setTimeout(ocultarSplashBio, 2600);
   </script>
 </body>
 </html>
